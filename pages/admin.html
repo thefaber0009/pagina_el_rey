@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - El Rey de los Buñuelos</title>
+    <link rel="stylesheet" href="../styles/admin.css">
+</head>
+<body>
+    <!-- Loading screen while checking authentication -->
+    <div id="authLoading" class="auth-loading">
+        <div class="loading-spinner"></div>
+        <p>Verificando autenticación...</p>
+    </div>
+    
+    <div id="adminApp" style="display: none;">
+        <header class="admin-header">
+            <div class="container">
+                <h1>🧄 Dashboard - El Rey de los Buñuelos</h1>
+                <p>Panel administrativo de pedidos</p>
+                <div class="header-actions">
+                    <span id="welcomeUser" class="welcome-user"></span>
+                    <button id="printerConfigBtn" class="btn-secondary">🖨️ Config. Impresora</button>
+                    <button id="refreshBtn" class="btn-secondary">🔄 Actualizar</button>
+                    <button id="logoutBtn" class="btn-secondary">🚪 Cerrar Sesión</button>
+                    <button id="backBtn" class="btn-secondary" onclick="window.location.href='/'">← Volver al inicio</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <div class="container">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-content">
+                            <p class="stat-label">Pendientes</p>
+                            <p class="stat-value" id="pendingCount">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">⏰</div>
+                        <div class="stat-content">
+                            <p class="stat-label">En Preparación</p>
+                            <p class="stat-value" id="preparingCount">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-content">
+                            <p class="stat-label">Listos</p>
+                            <p class="stat-value" id="readyCount">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-content">
+                            <p class="stat-label">Total Ventas</p>
+                            <p class="stat-value" id="totalRevenue">$0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-card">
+                    <div class="filters">
+                        <label for="statusFilter">Estado:</label>
+                        <select id="statusFilter">
+                            <option value="all">Todos los Estados</option>
+                            <option value="pending">Pendientes</option>
+                            <option value="preparing">Preparando</option>
+                            <option value="ready">Listos</option>
+                            <option value="delivered">Entregados</option>
+                        </select>
+                        
+                        <label for="typeFilter">Tipo:</label>
+                        <select id="typeFilter">
+                            <option value="all">Todos los Tipos</option>
+                            <option value="physical">Físico</option>
+                            <option value="delivery">Domicilio</option>
+                        </select>
+                        
+                        <label for="queueFilter">Cola:</label>
+                        <select id="queueFilter">
+                            <option value="all">Todas las Colas</option>
+                            <option value="tradicionales">Tradicionales</option>
+                            <option value="especiales">Especiales</option>
+                            <option value="mixtos">Mixtos</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Orders List -->
+                <div id="ordersList" class="orders-list">
+                    <div class="loading">Cargando pedidos...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Printer Configuration Modal -->
+    <div id="printerConfigModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🖨️ Configuración de Impresora Térmica</h2>
+                <span class="close" onclick="closePrinterConfig()">&times;</span>
+            </div>
+            
+            <div class="modal-body">
+                <div class="config-section">
+                    <h3>📏 Márgenes (mm)</h3>
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label for="marginTop">Superior:</label>
+                            <input type="number" id="marginTop" min="0" max="20" step="1" value="5">
+                        </div>
+                        <div class="config-item">
+                            <label for="marginBottom">Inferior:</label>
+                            <input type="number" id="marginBottom" min="0" max="20" step="1" value="10">
+                        </div>
+                        <div class="config-item">
+                            <label for="marginLeft">Izquierdo:</label>
+                            <input type="number" id="marginLeft" min="0" max="20" step="1" value="5">
+                        </div>
+                        <div class="config-item">
+                            <label for="marginRight">Derecho:</label>
+                            <input type="number" id="marginRight" min="0" max="20" step="1" value="5">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>📐 Espaciado</h3>
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label for="lineHeight">Altura de línea:</label>
+                            <input type="number" id="lineHeight" min="0.8" max="3.0" step="0.1" value="1.2">
+                        </div>
+                        <div class="config-item">
+                            <label for="paragraphSpacing">Espacio entre secciones (px):</label>
+                            <input type="number" id="paragraphSpacing" min="0" max="30" step="1" value="8">
+                        </div>
+                        <div class="config-item">
+                            <label for="itemSpacing">Espacio entre productos (px):</label>
+                            <input type="number" id="itemSpacing" min="0" max="20" step="1" value="4">
+                        </div>
+                        <div class="config-item">
+                            <label for="headerSpacing">Espacio después del encabezado (px):</label>
+                            <input type="number" id="headerSpacing" min="0" max="30" step="1" value="12">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>🔤 Fuente</h3>
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label for="fontSize">Tamaño normal:</label>
+                            <input type="text" id="fontSize" value="12px">
+                        </div>
+                        <div class="config-item">
+                            <label for="headerFontSize">Tamaño encabezado:</label>
+                            <input type="text" id="headerFontSize" value="14px">
+                        </div>
+                        <div class="config-item">
+                            <label for="totalFontSize">Tamaño total:</label>
+                            <input type="text" id="totalFontSize" value="16px">
+                        </div>
+                        <div class="config-item">
+                            <label for="fontFamily">Familia de fuente:</label>
+                            <select id="fontFamily">
+                                <option value="monospace">Monospace (Recomendado)</option>
+                                <option value="Arial, sans-serif">Arial</option>
+                                <option value="'Courier New', monospace">Courier New</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>📄 Papel y Layout</h3>
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label for="paperWidth">Ancho papel (mm):</label>
+                            <input type="number" id="paperWidth" min="50" max="100" step="1" value="80">
+                        </div>
+                        <div class="config-item">
+                            <label for="maxWidth">Ancho imprimible:</label>
+                            <input type="text" id="maxWidth" value="72mm">
+                        </div>
+                        <div class="config-item">
+                            <label for="characterWidth">Caracteres por línea:</label>
+                            <input type="number" id="characterWidth" min="30" max="60" step="1" value="42">
+                        </div>
+                        <div class="config-item">
+                            <label for="autoFeed">Líneas de avance:</label>
+                            <input type="number" id="autoFeed" min="0" max="10" step="1" value="3">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>🏪 Información del Negocio</h3>
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <label for="businessName">Nombre del negocio:</label>
+                            <input type="text" id="businessName" value="El Rey de los Buñuelos">
+                        </div>
+                        <div class="config-item">
+                            <label for="businessAddress">Dirección:</label>
+                            <input type="text" id="businessAddress" placeholder="Dirección del local">
+                        </div>
+                        <div class="config-item">
+                            <label for="businessPhone">Teléfono:</label>
+                            <input type="text" id="businessPhone" placeholder="Número de contacto">
+                        </div>
+                        <div class="config-item">
+                            <label for="footerMessage">Mensaje final:</label>
+                            <input type="text" id="footerMessage" value="Gracias por su compra">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>🧪 Prueba de Impresión</h3>
+                    <div class="test-section">
+                        <button id="testPrintBtn" class="btn-secondary">🖨️ Imprimir Prueba</button>
+                        <button id="previewBtn" class="btn-secondary">👁️ Vista Previa</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="savePrinterConfig" class="btn-primary">💾 Guardar Configuración</button>
+                <button id="resetPrinterConfig" class="btn-secondary">🔄 Restablecer</button>
+                <button onclick="closePrinterConfig()" class="btn-secondary">❌ Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Authentication check before loading admin
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthentication();
+        });
+
+        function checkAuthentication() {
+            fetch('/api/auth?action=check')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.authenticated) {
+                    // User is authenticated - show admin panel
+                    document.getElementById('authLoading').style.display = 'none';
+                    document.getElementById('adminApp').style.display = 'block';
+                    
+                    // Set welcome message
+                    const welcomeUser = document.getElementById('welcomeUser');
+                    if (welcomeUser && data.user) {
+                        welcomeUser.textContent = `Bienvenido, ${data.user.full_name || data.user.username}`;
+                    }
+                    
+                    // Setup logout button
+                    document.getElementById('logoutBtn').addEventListener('click', logout);
+                    
+                    // Load admin script
+                    loadAdminScript();
+                } else {
+                    // Not authenticated - redirect to login
+                    window.location.href = '/login';
+                }
+            })
+            .catch(error => {
+                console.error('Auth check failed:', error);
+                // Redirect to login on error
+                window.location.href = '/login';
+            });
+        }
+
+        function logout() {
+            fetch('/api/auth', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'logout'
+                })
+            })
+            .then(() => {
+                window.location.href = '/login';
+            })
+            .catch(() => {
+                // Force redirect even if logout fails
+                window.location.href = '/login';
+            });
+        }
+
+        function loadAdminScript() {
+            const script = document.createElement('script');
+            script.src = 'scripts/admin.js';
+            document.head.appendChild(script);
+        }
+    </script>
+</body>
+</html>

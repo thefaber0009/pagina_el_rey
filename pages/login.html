@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - El Rey de los Buñuelos</title>
+    <link rel="stylesheet" href="../styles/login.css"> 
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>🧄 El Rey de los Buñuelos</h1>
+                <h2>Panel de Administración</h2>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" name="username" required placeholder="Ingresa tu usuario">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" name="password" required placeholder="Ingresa tu contraseña">
+                </div>
+                
+                <button type="submit" class="btn-login">Iniciar Sesión</button>
+                
+                <div id="error-message" class="error-message" style="display: none;"></div>
+                <div id="loading" class="loading" style="display: none;">Verificando credenciales...</div>
+            </form>
+            
+            <div class="login-footer">
+                <p><a href="/">← Volver al sitio principal</a></p>
+            </div>
+        </div>
+        
+        <div class="credentials-info">
+            <div class="info-card">
+                <h3>🔑 Credenciales de Acceso</h3>
+                <div class="credential-item">
+                    <strong>Usuario:</strong> <code>admin</code>
+                </div>
+                <div class="credential-item">
+                    <strong>Contraseña:</strong> <code>BunuelosAdmin2025!</code>
+                </div>
+                <p class="info-note">
+                    💡 Estas credenciales funcionan tanto con almacenamiento JSON como MySQL
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="scripts/login.js"></script>
+</body>
+</html>

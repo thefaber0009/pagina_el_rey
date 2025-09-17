@@ -1,0 +1,96 @@
+🧄 INSTALACIÓN EN WAMP SERVER - EL REY DE LOS BUÑUELOS
+================================================================
+
+📋 REQUISITOS PREVIOS:
+- WAMP Server instalado y funcionando
+- PHP 8.1 o superior
+- MySQL/MariaDB activo
+- Apache funcionando en puerto 80
+
+🔧 PASOS DE INSTALACIÓN:
+
+1. COLOCAR ARCHIVOS:
+   - Copia todos los archivos del proyecto a: wamp64/www/bunuelos/
+   - Asegúrate de que el archivo .htaccess esté incluido
+
+2. CONFIGURAR BASE DE DATOS:
+   a) Abre phpMyAdmin: http://localhost/phpmyadmin/
+   b) Crear base de datos:
+      - Nombre: bunuelos_db
+      - Codificación: utf8mb4_unicode_ci
+   c) Importar estructura:
+      - Ir a pestaña "Importar"
+      - Seleccionar archivo: database/schema.sql
+      - Hacer clic en "Continuar"
+
+3. CONFIGURAR CONTRASEÑA ADMIN:
+   a) Generar hash de contraseña nueva:
+      - Crear archivo temporal: hash.php
+      - Contenido: <?php echo password_hash('TU_NUEVA_CONTRASEÑA', PASSWORD_BCRYPT); ?>
+      - Abrir en navegador: http://localhost/bunuelos/hash.php
+      - Copiar el resultado
+   b) Actualizar en phpMyAdmin:
+      - Ir a tabla admin_users
+      - SQL: UPDATE admin_users SET password_hash='PEGAR_HASH_AQUI' WHERE username='admin';
+   c) Eliminar archivo hash.php
+
+4. VERIFICAR CONFIGURACIÓN PHP:
+   - En WAMP → PHP → Extensiones PHP, activar:
+     * php_pdo_mysql
+     * php_openssl
+     * php_mbstring
+
+5. CREAR CARPETA DE DATOS (SOLO SI USAS JSON):
+   - Crear carpeta: api/data/
+   - Dar permisos de escritura (click derecho → Propiedades → Seguridad)
+
+🧪 PRUEBAS:
+
+1. ACCESO CLIENTE:
+   - URL: http://localhost/bunuelos/
+   - Debe cargar la página de pedidos
+
+2. ACCESO ADMIN:
+   - URL: http://localhost/bunuelos/login
+   - Usuario: admin
+   - Contraseña: la que configuraste
+
+3. PRUEBA COMPLETA:
+   - Hacer un pedido desde la página principal
+   - Ir al panel admin y verificar que aparece
+   - Cambiar estado del pedido
+   - Probar configuración de impresora
+
+⚙️ CONFIGURACIONES OPCIONALES:
+
+USAR MODO JSON (más simple):
+- Editar .htaccess
+- Cambiar: SetEnv STORAGE_METHOD json
+- Crear carpeta api/data/ con permisos de escritura
+
+VIRTUAL HOST (recomendado):
+- Editar httpd-vhosts.conf
+- Agregar:
+  <VirtualHost *:80>
+      DocumentRoot "C:/wamp64/www/bunuelos"
+      ServerName bunuelos.local
+  </VirtualHost>
+- Editar C:\Windows\System32\drivers\etc\hosts
+- Agregar: 127.0.0.1 bunuelos.local
+- Acceder con: http://bunuelos.local/
+
+🔒 SEGURIDAD PARA PRODUCCIÓN:
+
+1. Cambiar contraseña de MySQL root
+2. Crear usuario específico para la aplicación
+3. Configurar SSL/HTTPS
+4. Cambiar APP_ENV a "production" en .htaccess
+5. Configurar firewall
+
+📞 SOPORTE:
+Si tienes problemas, verifica:
+- Logs de Apache: wamp64/logs/apache_error.log
+- Logs de PHP: wamp64/logs/php_error.log
+- Estado de servicios WAMP (verde = OK)
+
+¡Tu sistema de buñuelos estará listo para recibir pedidos! 🧄✨
